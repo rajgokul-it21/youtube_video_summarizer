@@ -1,75 +1,88 @@
 # YouTube Video Summarizer
 
-This is a Python application that allows you to summarize the content of a YouTube video using OpenAI's GPT-3.5 language model and Langchain. The application get the transcription provided by YouTube, chunks the Transcription with Langchain and generates a summary in the language of the youtube video.
+A Python application that summarizes YouTube videos using **LangGraph** and **Azure OpenAI**. It fetches the transcript provided by YouTube, chunks it with LangChain text splitters, and generates a structured summary via a LangGraph state-graph pipeline — all in the detected language of the video.
+
+## Architecture
+
+The app runs a 3-node **LangGraph `StateGraph`** pipeline:
+
+```
+START → fetch_transcript → chunk_text → summarize → END
+```
+
+| Node | Description |
+|---|---|
+| `fetch_transcript` | Extracts the video ID, fetches the transcript via `youtube-transcript-api`, and detects the language |
+| `chunk_text` | Splits the transcript into 2000-character chunks using `RecursiveCharacterTextSplitter` |
+| `summarize` | Sends the first 4 chunks to Azure OpenAI and returns a structured summary |
 
 ## Features
-- Get the Transcription from Youtube
-- Chunks the transcriptions with Langchain
-- Summarizes transcribed text using OpenAI's GPT-3.5 model
+
+- Fetches transcripts directly from YouTube (no API key needed for transcripts)
+- Supports manual and auto-generated captions
+- Chunks long transcripts with LangChain text splitters
+- Summarizes using Azure OpenAI (GPT-4o-mini or any deployed model)
+- Outputs summary with title, introduction, bullet points, and conclusion
+- Handles multiple YouTube URL formats (`youtube.com/watch`, `youtu.be`, `/shorts/`)
 - Built with Streamlit for an easy-to-use web interface
 
 ## Prerequisites
 
-Before you begin, ensure you have installed the following:
+- Python 3.10 or above
+- An Azure OpenAI resource with a chat model deployed
 
-- Python 3.6 or above
-- [Streamlit](https://streamlit.io/)
-- [PyTube](https://pytube.io/en/latest/)
-- [OpenAI](https://beta.openai.com/docs/developer-quickstart/)
-- [python-dotenv](https://pypi.org/project/python-dotenv/)
-- [youtube-transcript-api](https://pypi.org/project/youtube-transcript-api/)
-- [Langchain](https://pypi.org/project/langchain/)
-
-## Installation 
+## Installation
 
 1. Clone this repository:
+
 ```bash
-git clone https://github.com/DevRico003/youtube_summarizer
+git clone https://github.com/rajgokul-it21/youtube_video_summarizer.git
+cd youtube_video_summarizer
 ```
-2. Change into the cloned repository:
-```bash
-cd youtube_summarizer
-```
-3. Install all necessary packages:
+
+2. Install dependencies:
+
 ```bash
 pip install -r requirements.txt
 ```
-4. Create a `.env` directory in your home directory (or any directory of your choice), and create in the directory `.env` a file called `openai_api` and add your OpenAI API Key:
-```bash
-OPENAI_API_KEY=your_openai_api_key
+
+3. Create a `.env` file in the project root with your Azure OpenAI credentials:
+
+```env
+LLM_DEPLOYMENT=your-chat-deployment
+LLM_MODEL_NAME=gpt-4o-mini
+LLM_ENDPOINT=https://<your-chat-resource>.openai.azure.com/
+LLM_SUBSCRIPTION_KEY=<your-chat-key>
+LLM_API_VERSION=2023-05-15
 ```
-5. Change the `env_path` variable in the Python script to match the path of your `.env` file.
 
 ## Usage
 
-1. Run the script:
+1. Run the app:
+
 ```bash
 streamlit run app.py
 ```
-2. Once the web application starts, open it in your web browser.
 
-3. Enter the link of the YouTube video you want to summarize in the provided text input.
+2. Open the URL shown in the terminal (usually `http://localhost:8501`).
 
-4. Click the "Start" button to begin the summarization process.
+3. Paste a YouTube video link and click **Start**.
 
-   - The application will get the Transcription from Youtube
-   - It will then use GPT-3.5 and Langchain to generate a summary.
-   - The generated summary will be displayed on the web page in the language of the youtube video.
+4. The pipeline will fetch the transcript, chunk it, summarize it via Azure OpenAI, and display the result.
 
-5. The summary will be presented in the form of an informative and factual overview of the video's content, including bullet points if possible. It will also include an introduction and conclusion phrase.
+## Tech Stack
 
-## Example
-### Insert Youtube link, choose the language and press start
-![Example english](1.png)
-### Result
-![Example english](2.png)
+| Library | Purpose |
+|---|---|
+| [LangGraph](https://github.com/langchain-ai/langgraph) | Orchestrates the multi-step pipeline as a state graph |
+| [LangChain OpenAI](https://python.langchain.com/docs/integrations/chat/azure_chat_openai/) | Azure OpenAI chat model integration |
+| [LangChain Text Splitters](https://python.langchain.com/docs/modules/data_connection/document_transformers/) | Splits transcripts into chunks |
+| [youtube-transcript-api](https://github.com/jdepoix/youtube-transcript-api) | Fetches YouTube transcripts without an API key |
+| [Streamlit](https://streamlit.io/) | Web UI |
+
 ## Disclaimer
 
-Please note that this application relies on the OpenAI GPT-3.5 language model, and its performance and results are subject to the capabilities of the model and the quality of the provided data. The generated summaries may not always be perfect and may require manual editing for accuracy.
-
-## Contributing
-
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are greatly appreciated.
+This application relies on Azure OpenAI models and YouTube's transcript availability. Generated summaries may not always be perfect and may require manual review for accuracy.
 
 ## License
 

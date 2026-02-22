@@ -1,5 +1,7 @@
 streamlit
-openai==0.27.7
-pytube
+langgraph
+langchain-core
+langchain-openai
+langchain-text-splitters
 youtube-transcript-api
-langchain
+python-dotenv
